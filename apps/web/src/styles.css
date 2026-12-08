@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Components use these names (bg-surface, text-ink-muted,
+ * text-match...) instead of raw colours, so the look changes in one place.
+ *
+ * Direction: a calm working tool. Warm paper background, ink text, one deep
+ * teal accent for actions. Match states use colour AND an icon AND a word, so
+ * they read without colour too.
+ */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+
+  --color-canvas: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #efece5;
+  --color-line: #e2ded4;
+  --color-line-strong: #cbc5b8;
+
+  --color-ink: #1d1f1e;
+  --color-ink-muted: #5b5f5c;
+  --color-ink-faint: #707571;
+
+  --color-accent: #0f5c57;
+  --color-accent-hover: #0b4a46;
+  --color-accent-soft: #e2efed;
+  --color-on-accent: #ffffff;
+
+  --color-match: #1f6b3a;
+  --color-match-soft: #e3f1e7;
+  --color-partial: #8a5a00;
+  --color-partial-soft: #fbf0d9;
+  --color-missing: #a3312a;
+  --color-missing-soft: #fbe6e4;
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --shadow-card: 0 1px 2px rgb(29 31 30 / 0.05), 0 2px 8px rgb(29 31 30 / 0.04);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Component classes. Tailwind v4 needs @utility (not @layer) so they compose with @apply. */
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-on-accent hover:bg-accent-hover;
+}
+@utility btn-ghost {
+  @apply btn text-ink-muted hover:bg-surface-sunken hover:text-ink;
+}
+@utility field {
+  @apply w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 py-2 text-sm placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+}
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-wider text-ink-faint;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

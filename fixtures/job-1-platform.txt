@@ -1,0 +1,25 @@
+Senior Platform Engineer - Northwind Cloud
+
+About the role
+Northwind Cloud runs the infrastructure behind 3,000 online stores. You will join the platform team that owns our Kubernetes clusters, deployment pipeline and developer tooling.
+
+Responsibilities
+- Operate and evolve our production Kubernetes clusters on AWS (EKS)
+- Build self-service CI/CD pipelines so product teams ship safely several times a day
+- Own infrastructure as code with Terraform across 40+ services
+- Improve observability: metrics, tracing and alerting with Prometheus and Grafana
+- Take part in an on-call rotation and lead incident reviews
+
+Requirements
+- 5+ years of software or infrastructure engineering experience
+- Production experience running Kubernetes
+- Strong Terraform and AWS experience
+- Proficiency in Go or Python
+- Experience with Prometheus, Grafana or similar monitoring tools
+
+Nice to have
+- Service mesh experience (Istio or Linkerd)
+- Contributions to open-source infrastructure tools
+
+Benefits
+Remote-first across the UK, 30 days holiday, learning budget of 2,000 GBP a year.

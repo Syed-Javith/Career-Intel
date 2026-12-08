@@ -1,0 +1,139 @@
+name: career-intel
+
+# Run `npm run setup` once first: it writes the database passwords and the
+# service signing keys to .env. Add your LLM key to .env yourself.
+#
+# Each service receives only the variables it needs (no shared env_file): the
+# LLM key reaches ai and ai-ingest only, the signing key the api only, and each
+# service connects to Postgres as its own least-privilege role.
+#
+# Networks (only `web` publishes a port):
+#   public   web's published port
+#   edge     web -> api            no route out of Docker
+#   internal api -> ai, db         no route out of Docker
+#   egress   ai, ai-ingest -> the LLM provider, and Hugging Face once for the model
+# So only ai and ai-ingest can reach the internet, and nothing but web can be
+# reached from outside. compose.dev.yml publishes the db and api for development.
+
+x-service: &service
+  build: .
+  restart: unless-stopped
+
+x-db-env: &db-env
+  DB_HOST: db
+  DB_PORT: 5432
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+x-ai-env: &ai-env
+  <<: *db-env
+  DB_AI_PASSWORD: ${DB_AI_PASSWORD:?run npm run setup first}
+  LLM_PROVIDER: ${LLM_PROVIDER:-}
+  GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  CHAT_MODEL: ${CHAT_MODEL:-}
+  EXTRACT_MODEL: ${EXTRACT_MODEL:-}
+  MODEL_CACHE_DIR: /models
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: career
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?run npm run setup first}
+      POSTGRES_DB: career
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U career"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # Runs as the admin role: SQL migrations, the pg-boss schema, then the
+  # service roles and their grants. Exits when done.
+  migrate:
+    build: .
+    command: ["npm", "run", "db:migrate"]
+    environment:
+      <<: *db-env
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?run npm run setup first}
+      DB_API_PASSWORD: ${DB_API_PASSWORD:?run npm run setup first}
+      DB_AI_PASSWORD: ${DB_AI_PASSWORD:?run npm run setup first}
+    networks: [internal]
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Chat turns and fit scoring, called by the api with a signed token.
+  ai:
+    <<: *service
+    command: ["npm", "run", "start", "-w", "@ci/ai"]
+    environment:
+      <<: *ai-env
+      AI_ROLE: http
+      INTERNAL_JWT_PUBLIC_KEY: ${INTERNAL_JWT_PUBLIC_KEY:?run npm run setup first}
+    volumes: [models:/models]
+    networks: [internal, egress]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8090/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      start_period: 120s # the first start downloads the embedding model
+
+  # The ingestion queue: same image and code, scaled on its own.
+  ai-ingest:
+    <<: *service
+    command: ["npm", "run", "start", "-w", "@ci/ai"]
+    environment:
+      <<: *ai-env
+      AI_ROLE: ingest
+    volumes: [models:/models]
+    networks: [internal, egress]
+    depends_on:
+      # Waits for ai so only one process downloads the model on first start.
+      ai: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8081/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      start_period: 60s
+
+  # The public edge: validation, rate limits, uploads, and the relay to ai.
+  # Holds no LLM key and loads no model.
+  api:
+    <<: *service
+    command: ["npm", "run", "start", "-w", "@ci/api"]
+    environment:
+      <<: *db-env
+      DB_API_PASSWORD: ${DB_API_PASSWORD:?run npm run setup first}
+      AI_URL: http://ai:8090
+      INTERNAL_JWT_PRIVATE_KEY: ${INTERNAL_JWT_PRIVATE_KEY:?run npm run setup first}
+    networks: [edge, internal]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      ai: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: ["5173:80"]
+    networks: [public, edge]
+    depends_on: [api]
+    restart: unless-stopped
+
+networks:
+  public: {}
+  edge:
+    internal: true
+  internal:
+    internal: true
+  egress: {}
+
+volumes:
+  pgdata:
+  models:

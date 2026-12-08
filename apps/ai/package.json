@@ -1,0 +1,19 @@
+{
+  "name": "@ci/ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "dev:ingest": "tsx watch --env-file-if-exists=../../.env src/index.ts --ingest",
+    "start": "tsx --env-file-if-exists=../../.env src/index.ts"
+  },
+  "dependencies": {
+    "@ci/core": "*",
+    "ai": "^7.1.1",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "pino-http": "^11.0.0",
+    "unpdf": "^3.0.0",
+    "zod": "^4.6.7"
+  }
+}

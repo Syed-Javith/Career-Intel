@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.model-cache
+coverage
+*.log
+.api.log
+.worker.log
+.web.log

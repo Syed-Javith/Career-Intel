@@ -1,0 +1,24 @@
+Full-Stack Engineer (TypeScript) - Fernleaf Health
+
+Fernleaf builds the scheduling app used by 900 clinics. We are a small team and every engineer works across the stack.
+
+What you'll do
+- Build features end to end in React and Node.js with TypeScript
+- Design APIs and PostgreSQL data models for appointments and billing
+- Write tests and keep our CI fast
+- Work directly with clinic staff to understand what they need
+
+What we're looking for
+- 3+ years building web applications with TypeScript
+- Strong React experience, including state management and accessibility
+- Node.js and REST API design
+- PostgreSQL and SQL
+- Comfortable with automated testing (Jest, Playwright or similar)
+
+Bonus points
+- GraphQL
+- Experience in healthcare or other regulated industries
+- Next.js
+
+Benefits
+Hybrid in Manchester, private health insurance, 4-day week trial.

@@ -1,0 +1,30 @@
+Maya Okafor
+Backend Engineer
+maya.okafor@example.com | +44 20 7946 0958 | github.com/mayaokafor-demo
+
+SUMMARY
+Backend engineer with 5 years building APIs and data-heavy services in TypeScript and Python. Happiest owning a service end to end: design, on-call, and the boring reliability work that keeps it up.
+
+EXPERIENCE
+Senior Software Engineer, Lumen Payments (Mar 2022 - Present)
+- Led the rebuild of the settlement service in Node.js and TypeScript, cutting nightly batch time from 4 hours to 35 minutes.
+- Designed PostgreSQL schemas and query plans for a 2 TB ledger; introduced partitioning and read replicas.
+- Moved 14 services from VMs to Docker containers on AWS ECS with Terraform; wrote the deployment runbooks.
+- Mentored three junior engineers and ran the team's incident review practice.
+
+Software Engineer, Brightpath Analytics (Jul 2019 - Feb 2022)
+- Built REST APIs in Python (FastAPI) serving dashboards to 200 enterprise customers.
+- Wrote ETL jobs in Python and SQL that load 50M rows a day into the analytics warehouse.
+- Added CI/CD with GitHub Actions; test coverage went from 30% to 80%.
+
+SKILLS
+TypeScript, JavaScript, Node.js, Python, FastAPI, PostgreSQL, Redis, Docker, AWS (ECS, S3, RDS, Lambda), Terraform, GitHub Actions, REST API design, SQL performance tuning
+
+PROJECTS
+Queue visualiser: an open-source tool that renders RabbitMQ and SQS queue depth as a live heatmap. React frontend, Node.js backend.
+
+EDUCATION
+BSc Computer Science, University of Leeds, 2019
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

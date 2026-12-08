@@ -1,0 +1,19 @@
+# Local development overlay: publishes the database and the api on the host.
+#
+#   docker compose -f docker-compose.yml -f compose.dev.yml up -d db   # db only, for npm run dev:*
+#   docker compose -f docker-compose.yml -f compose.dev.yml up --build # whole stack, api on :8080
+#
+# Ports can only be published from a network with a route out, so both services
+# also join `dev` here. Never use this file for a shared or deployed environment.
+
+services:
+  db:
+    ports: ["5433:5432"] # 5433 on the host, so it never clashes with a local Postgres
+    networks: [internal, dev]
+
+  api:
+    ports: ["8080:8080"]
+    networks: [edge, internal, dev]
+
+networks:
+  dev: {}
